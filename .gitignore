@@ -1,0 +1,31 @@
+# Build & local binaries
+/wirevcr
+/wirevcr.exe
+/dist/
+*.out
+*.prof
+*.test
+*.exe
+*.wasm
+!ui/dist/**
+
+# Local runtime state & private traces
+/.wirevcr/
+/traces/
+*.vcr.tmp
+/coverage.txt
+
+# Python packaging artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node packaging artifacts
+node_modules/
+
+# OS & secrets
+.DS_Store
+Thumbs.db
+.env
+.env.*
