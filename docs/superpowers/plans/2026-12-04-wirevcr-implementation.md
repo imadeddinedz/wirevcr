@@ -13,7 +13,7 @@
 ## Global Constraints
 - Module: `github.com/imadeddinedz/wirevcr`
 - Pure Go `CGO_ENABLED=0`; zero external runtime dependencies (no Docker, Node, Python, or Rust required to run `wirevcr`).
-- Android ARM64 support: export `GOROOT=/data/user/0/com.agy/files/usr/lib/go` and `GODEBUG=netdns=cgo`; implement `//go:build android` pure-Go DNS resolver fallback (`1.1.1.1:53` / `8.8.8.8:53`) without `os.Stat("/etc/resolv.conf")`.
+- Android ARM64 support: export `GOROOT=<prefix>/go` and `GODEBUG=netdns=cgo`; implement `//go:build android` pure-Go DNS resolver fallback (`1.1.1.1:53` / `8.8.8.8:53`) without `os.Stat("/etc/resolv.conf")`.
 - Pure packages (`cassette`, `vfs`, `diff`, `friction`, `security`, `report`, core parts of `importer`) MUST build cleanly under `GOOS=js GOARCH=wasm CGO_ENABLED=0 go build`.
 - All exported signatures defined in `internal/types/contracts.go` are authoritative across waves.
 

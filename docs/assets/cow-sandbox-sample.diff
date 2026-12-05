@@ -1,0 +1,6 @@
+--- a/src/main.go
++++ b/src/main.go
+@@ -1,2 +1,2 @@
+ package src
+-func V() {}
++func V() string { return "safe-cow" }

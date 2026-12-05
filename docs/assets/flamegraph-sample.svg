@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 490" width="880" height="490" role="img" aria-label="WireVCR Tokenflation — claude-pr-edited">
+<defs><style>
+.bg{fill:#0d1117;stroke:#30363d;stroke-width:1.5}
+.panel{fill:#161b22;stroke:#30363d;stroke-width:1}
+.title{fill:#e6edf3;font:700 18px ui-sans-serif,system-ui,-apple-system,sans-serif}
+.sub{fill:#8b949e;font:400 12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.sec{fill:#58a6ff;font:700 12px ui-sans-serif,system-ui,sans-serif;letter-spacing:.6px}
+.lbl{fill:#c9d1d9;font:500 12px ui-sans-serif,system-ui,sans-serif}
+.val{fill:#e6edf3;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.tiny{fill:#8b949e;font:400 10px ui-monospace,SFMono-Regular,Menlo,monospace}
+</style></defs>
+<rect class="bg" x="1" y="1" width="878" height="488" rx="12"/>
+<text class="title" x="24" y="36">WireVCR Tokenflation — claude-pr-edited</text>
+<text class="sub" x="24" y="56">harness=claude | model=claude-sonnet-4-6 | turns=2 | cost=$0.0370</text>
+<rect x="650" y="18" width="96" height="44" rx="8" fill="#161b22" stroke="#d29922" stroke-width="1.5"/>
+<text class="tiny" x="698" y="34" text-anchor="middle">EFFICIENCY</text>
+<text x="698" y="53" text-anchor="middle" fill="#d29922" font-family="ui-monospace,monospace" font-size="16" font-weight="700">71/100</text>
+<rect class="panel" x="756" y="18" width="102" height="44" rx="8"/>
+<text class="tiny" x="807" y="34" text-anchor="middle">WASTE</text>
+<text class="val" x="807" y="53" text-anchor="middle">23.4%</text>
+<text class="sec" x="24" y="88">TURN-BY-TURN TOKEN BURN (13,470 TOTAL | 3,148 WASTED)</text>
+<rect class="panel" x="24" y="96" width="832" height="156" rx="8"/>
+<rect x="38" y="124" width="28" height="106" rx="2" fill="#58a6ff"/>
+<text class="tiny" x="52" y="242" text-anchor="middle">T0</text>
+<rect x="440" y="152" width="28" height="78" rx="2" fill="#58a6ff"/>
+<text class="tiny" x="454" y="242" text-anchor="middle">T1</text>
+<text class="sec" x="24" y="276">WASTE CATEGORIES</text>
+<text class="lbl" x="24" y="301">Schema Tax</text>
+<rect x="160" y="289" width="490" height="16" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="val" x="856" y="301" text-anchor="end">0 tok (0.0%)</text>
+<text class="lbl" x="24" y="329">Duplicate Read</text>
+<rect x="160" y="317" width="490" height="16" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<rect x="160" y="317" width="7" height="16" rx="4" fill="#d29922"/>
+<text class="val" x="856" y="329" text-anchor="end">48 tok (1.5%)</text>
+<text class="lbl" x="24" y="357">Grep Thrash</text>
+<rect x="160" y="345" width="490" height="16" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="val" x="856" y="357" text-anchor="end">0 tok (0.0%)</text>
+<text class="lbl" x="24" y="385">Oversized Bloat</text>
+<rect x="160" y="373" width="490" height="16" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="val" x="856" y="385" text-anchor="end">0 tok (0.0%)</text>
+<text class="lbl" x="24" y="413">Failed Loop</text>
+<rect x="160" y="401" width="490" height="16" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="val" x="856" y="413" text-anchor="end">0 tok (0.0%)</text>
+<text class="lbl" x="24" y="441">Cache Bust</text>
+<rect x="160" y="429" width="490" height="16" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<rect x="160" y="429" width="490" height="16" rx="4" fill="#ff7b72"/>
+<text class="val" x="856" y="441" text-anchor="end">3,100 tok (98.5%)</text>
+</svg>
