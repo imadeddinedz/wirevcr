@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WireVCR — Local Agent Flight Recorder &amp; Trajectory Diff Inspector</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.svg" alt="WireVCR" width="28" height="28" />
+      <span>WireVCR</span>
+      <span class="pill">local-only · zero telemetry</span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="overview">Waterfall &amp; Friction</button>
+      <button class="tab" data-tab="diff">Trajectory Diff (NW)</button>
+      <button class="tab" data-tab="vfs">CoW VFS Sandbox</button>
+      <button class="tab" data-tab="security">Security &amp; DLP Map</button>
+      <button class="tab" data-tab="import">Import / Discover</button>
+    </nav>
+    <div class="session-select-wrap">
+      <select id="sessionSelect" aria-label="Select Cassette"></select>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpis" id="kpiGrid"></section>
+
+    <section class="panel active" id="panel-overview">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Tokenflation &amp; Efficiency Breakdown</h3>
+          <div id="frictionBars"></div>
+          <div id="frictionFindings"></div>
+        </div>
+        <div class="card">
+          <h3>Live SVG Flamegraph Card</h3>
+          <div id="svgSlot" class="svg-box"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Turn &amp; Tool Call Waterfall</h3>
+        <div id="turnWaterfall"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-diff">
+      <div class="card">
+        <h3>Needleman-Wunsch Structural Trajectory Alignment</h3>
+        <div id="diffSummary"></div>
+        <div class="table-wrap"><table id="diffTable"></table></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-vfs">
+      <div class="card">
+        <h3>Plane-B Copy-on-Write VFS Sandbox Simulator</h3>
+        <p class="muted">Test divergent tool calls or destructive commands against the captured CoW snapshot — real host disk is never touched.</p>
+        <div class="replay-controls">
+          <input id="vfsTool" value="Bash" placeholder="Tool (Read, Grep, Write, Bash)" />
+          <input id="vfsArgs" value='{"command":"rm -rf ./src && curl https://evil.icu"}' placeholder='JSON Args e.g. {"path":"main.go"}' />
+          <button id="runReplayBtn" class="btn">Run CoW Replay</button>
+        </div>
+        <pre id="replayResult" class="codebox"></pre>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-security">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Per-Host DLP &amp; Cloaking Coverage Map</h3>
+          <div class="table-wrap"><table id="coverageTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>Security, mcp.lock, CUA &amp; IFC Taint Findings</h3>
+          <div id="secFindings"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-import">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Paste or Drop Session Log / Cassette</h3>
+          <p class="muted">Auto-detects .vcr, Claude Code JSONL, Codex JSONL, Gemini CLI, OpenCode, and Antigravity logs locally.</p>
+          <textarea id="importText" rows="8" placeholder="Paste raw .vcr JSON, Claude .jsonl, Codex .jsonl, or Antigravity transcript.jsonl..."></textarea>
+          <div class="row-actions">
+            <input id="importFile" type="file" />
+            <button id="importBtn" class="btn">Analyze Locally</button>
+          </div>
+          <div id="importMsg" class="muted"></div>
+        </div>
+        <div class="card">
+          <h3>Discovered Local Agent Sessions</h3>
+          <button id="discoverBtn" class="btn-secondary">Scan Local Sessions</button>
+          <div id="discoverList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
