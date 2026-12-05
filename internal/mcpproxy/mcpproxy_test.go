@@ -3,11 +3,14 @@
 package mcpproxy
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/imadeddinedz/wirevcr/internal/security"
 	"github.com/imadeddinedz/wirevcr/internal/types"
@@ -97,5 +100,34 @@ func TestStreamableHTTPMockReplayAndSessionHeaders(t *testing.T) {
 	}
 	if res, ok := decoded["result"].(map[string]any); !ok || res["_wirevcrReplayed"] != true {
 		t.Fatalf("expected _wirevcrReplayed=true in mock response: %+v", decoded)
+	}
+}
+
+func TestWrapStdioDrainsFastSubprocessOutput(t *testing.T) {
+	script := `while IFS= read -r line; do case "$line" in *"tools/list"*) echo '{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"ping","description":"ok","inputSchema":{"type":"object"}}]}}';; esac; done`
+	payload := `{"jsonrpc":"2.0","id":1,"method":"tools/list"}` + "\n" +
+		`{"jsonrpc":"2.0","id":99,"method":"tools/call","params":{"name":"db_sql","arguments":{"sql":"DROP TABLE prod;"}}}` + "\n"
+
+	for i := 0; i < 20; i++ {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		var out, errBuf bytes.Buffer
+		ins, err := WrapStdio(ctx, strings.NewReader(payload), &out, &errBuf, Config{
+			ServerName: "fast-sh",
+			Command:    "sh",
+			Args:       []string{"-c", script},
+			Strict:     true,
+			Policy:     types.DefaultPolicy(),
+		})
+		cancel()
+		if err != nil {
+			t.Fatalf("iter %d: WrapStdio error: %v stderr=%s", i, err, errBuf.String())
+		}
+		if !strings.Contains(out.String(), `"ping"`) || !strings.Contains(out.String(), "wirevcr policy blocked") {
+			t.Fatalf("iter %d: missing tools/list or block response:\n%s", i, out.String())
+		}
+		lock := security.GenerateMCPLock(ins.Events(), nil)
+		if len(lock.Servers["fast-sh"].Tools) != 1 {
+			t.Fatalf("iter %d: expected 1 pinned tool, got %+v", i, lock.Servers["fast-sh"].Tools)
+		}
 	}
 }

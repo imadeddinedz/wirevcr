@@ -135,15 +135,15 @@ func (in *Inspector) InspectClientMessage(raw []byte, transport, sessionID, prot
 
 	idStr := normalizeRPCID(env.ID)
 	ev := types.MCPEvent{
-		Direction:   "client->server",
-		Transport:   transport,
-		ProtocolVer: protoVer,
-		Method:      env.Method,
-		JSONRPCID:   idStr,
-		SessionID:   sessionID,
-		ServerName:  in.cfg.ServerName,
-		TimestampMs: time.Now().UTC().UnixMilli(),
-		Payload:     string(trimmed),
+		Direction:    "client->server",
+		Transport:    transport,
+		ProtocolVer:  protoVer,
+		Method:       env.Method,
+		JSONRPCID:    idStr,
+		SessionID:    sessionID,
+		ServerName:   in.cfg.ServerName,
+		TimestampMs:  time.Now().UTC().UnixMilli(),
+		Payload:      string(trimmed),
 		PayloadBytes: len(trimmed),
 	}
 
@@ -390,16 +390,21 @@ func WrapStdio(ctx context.Context, clientIn io.Reader, clientOut, errOut io.Wri
 	}
 
 	var outMu sync.Mutex
+	var closed bool
 	writeClient := func(line []byte) {
 		outMu.Lock()
 		defer outMu.Unlock()
-		_, _ = clientOut.Write(append(line, '\n'))
+		if closed {
+			return
+		}
+		pkt := append(append([]byte(nil), line...), '\n')
+		_, _ = clientOut.Write(pkt)
 	}
 
-	var wg sync.WaitGroup
-	wg.Add(2)
+	var outWg sync.WaitGroup
+	inDone := make(chan struct{})
 	go func() {
-		defer wg.Done()
+		defer close(inDone)
 		defer childIn.Close()
 		sc := bufio.NewScanner(clientIn)
 		sc.Buffer(make([]byte, 64*1024), 16*1024*1024)
@@ -410,12 +415,14 @@ func WrapStdio(ctx context.Context, clientIn io.Reader, clientOut, errOut io.Wri
 				continue
 			}
 			if fwd {
-				_, _ = childIn.Write(append(clean, '\n'))
+				pkt := append(append([]byte(nil), clean...), '\n')
+				_, _ = childIn.Write(pkt)
 			}
 		}
 	}()
+	outWg.Add(1)
 	go func() {
-		defer wg.Done()
+		defer outWg.Done()
 		sc := bufio.NewScanner(childOut)
 		sc.Buffer(make([]byte, 64*1024), 16*1024*1024)
 		for sc.Scan() {
@@ -426,8 +433,16 @@ func WrapStdio(ctx context.Context, clientIn io.Reader, clientOut, errOut io.Wri
 		}
 	}()
 
+	// Drain childOut completely before cmd.Wait() closes the OS stdout pipe.
+	outWg.Wait()
 	waitErr := cmd.Wait()
-	wg.Wait()
+	select {
+	case <-inDone:
+	case <-time.After(50 * time.Millisecond):
+	}
+	outMu.Lock()
+	closed = true
+	outMu.Unlock()
 	return ins, waitErr
 }
 
