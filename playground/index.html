@@ -26,10 +26,8 @@
     <div class="install-bar">
       <div class="install-tabs" id="installTabs">
         <button class="itab active" data-cmd="curl -fsSL https://raw.githubusercontent.com/imadeddinedz/wirevcr/main/scripts/install.sh | sh">curl | sh</button>
-        <button class="itab" data-cmd="npx wirevcr discover">npx</button>
-        <button class="itab" data-cmd="go install github.com/imadeddinedz/wirevcr/cmd/wirevcr@latest">go install</button>
-        <button class="itab" data-cmd="uvx --from wirevcr wirevcr discover">uvx</button>
-        <button class="itab" data-cmd="brew install imadeddinedz/tap/wirevcr">brew</button>
+        <button class="itab" data-cmd="irm https://raw.githubusercontent.com/imadeddinedz/wirevcr/main/scripts/install.ps1 | iex">PowerShell</button>
+        <button class="itab" data-cmd="CGO_ENABLED=0 go install github.com/imadeddinedz/wirevcr/cmd/wirevcr@latest">go install</button>
       </div>
       <div class="cmd-box">
         <code id="installCmd">curl -fsSL https://raw.githubusercontent.com/imadeddinedz/wirevcr/main/scripts/install.sh | sh</code>

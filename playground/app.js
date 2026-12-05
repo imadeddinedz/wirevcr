@@ -118,11 +118,19 @@
     }
   };
 
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   let activeCassetteJSON = JSON.stringify(SCENARIOS.grep.cassette);
 
   function renderKPIs(items) {
     document.getElementById("pgKpis").innerHTML = items.map(([l, v]) =>
-      `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div></div>`
+      `<div class="kpi"><div class="kpi-label">${esc(l)}</div><div class="kpi-val">${esc(v)}</div></div>`
     ).join("");
   }
 

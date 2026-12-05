@@ -294,7 +294,7 @@ All metrics below are directly measured on `android/arm64` (4 CPUs) via [`bench/
 | Loopback Proxy Overhead (`50` iters) | Direct `138.0 us` &rarr; Proxied `246.5 us` (**`+108.5 us`** delta) | [`bench/results.json`](bench/results.json) |
 | Process Alloc / RSS Footprint | **`11.74 MiB`** (`12,312,592` bytes) | [`bench/results.json`](bench/results.json) |
 | Static Binaries (`CGO_ENABLED=0 -trimpath -s -w`) | `linux/arm64` **`8.4M`** &middot; `darwin/arm64` **`8.6M`** &middot; `linux/amd64` **`9.1M`** &middot; `darwin/amd64`, `windows/amd64`, `android/arm64` **`9.3M`** | [`.goreleaser.yaml`](.goreleaser.yaml) |
-| Browser WASM Engine (`cmd/wirevcr-wasm`) | `6,668,498` bytes raw (`6.4M`), **`1,792,024` bytes gzipped (`1.8M`)** | [`playground`](playground/index.html) |
+| Browser WASM Engine (`cmd/wirevcr-wasm`) | `6,668,498` bytes raw (`6.4M`), **`1,792,028` bytes gzipped (`1.8M`)** | [`playground`](playground/index.html) |
 
 Reproduce everything locally in two commands:
 

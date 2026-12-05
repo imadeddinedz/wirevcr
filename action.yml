@@ -93,30 +93,29 @@ runs:
             ARGS=(diff "${{ inputs.base-cassette }}" "${{ inputs.pr-cassette }}" --max-token-delta-pct "${{ inputs.max-token-delta-pct }}" --sarif-out "${{ inputs.sarif-out }}")
             if [ "${{ inputs.fail-on-divergence }}" = "true" ]; then ARGS+=(--fail-on-divergence); fi
             if [ "${{ inputs.fail-on-cache-bust }}" = "true" ]; then ARGS+=(--fail-on-cache-bust); fi
-            if [ -n "${{ GITHUB_STEP_SUMMARY:-}}" ]; then
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
               wirevcr "${ARGS[@]}" --format markdown >> "$GITHUB_STEP_SUMMARY" || true
             fi
             wirevcr "${ARGS[@]}" --no-color
             ;;
           inspect)
-            if [ -n "${{ GITHUB_STEP_SUMMARY:-}}" ]; then
-              wirevcr inspect "${{ inputs.target }}" "${ARGS[@]}" --no-gain --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              wirevcr inspect "${{ inputs.target }}" ${ARGS[@]+"${ARGS[@]}"} --no-gain --format markdown >> "$GITHUB_STEP_SUMMARY" || true
             fi
-            wirevcr inspect "${{ inputs.target }}" "${ARGS[@]}" --no-gain --sarif-out "${{ inputs.sarif-out }}" --no-color
+            wirevcr inspect "${{ inputs.target }}" ${ARGS[@]+"${ARGS[@]}"} --no-gain --sarif-out "${{ inputs.sarif-out }}" --no-color
             ;;
           security-map)
-            wirevcr security-map "${{ inputs.target }}" "${ARGS[@]}"
+            wirevcr security-map "${{ inputs.target }}" ${ARGS[@]+"${ARGS[@]}"}
             ;;
           *)
             A_ARGS=(assert "${{ inputs.target }}" --max-duplicate-reads "${{ inputs.max-duplicate-reads }}")
             if [ "${{ inputs.forbid-exfil }}" = "true" ]; then A_ARGS+=(--forbid-exfil); fi
             if [ -n "${{ inputs.mcp-lock }}" ]; then A_ARGS+=(--mcp-lock "${{ inputs.mcp-lock }}"); fi
-            if [ -n "${{ GITHUB_STEP_SUMMARY:-}}" ]; then
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
               wirevcr inspect "${{ inputs.target }}" --no-gain --format markdown >> "$GITHUB_STEP_SUMMARY" || true
             fi
             wirevcr inspect "${{ inputs.target }}" --no-gain --sarif-out "${{ inputs.sarif-out }}" --no-color >/dev/null || true
             wirevcr "${A_ARGS[@]}"
             ;;
         esac
-        echo "sarif=${{ inputs.sarif-out }}" >> "$GITHUB_OUTPUT"
         echo "sarif=${{ inputs.sarif-out }}" >> "$GITHUB_OUTPUT"

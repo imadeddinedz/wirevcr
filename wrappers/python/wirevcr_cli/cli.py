@@ -1,21 +1,13 @@
 from __future__ import annotations
 
-import hashlib
 import os
-import platform
-import shutil
-import subprocess
 import sys
 import sysconfig
-import tarfile
-import urllib.request
-import zipfile
 from pathlib import Path
 
-from . import __version__
 
-
-def _configure_android_env() -> None:
+def _ensure_android_runtime() -> None:
+    """Ensure Android/Termux shared libs are visible before importing C-extension stdlib modules."""
     is_android = (
         "android" in sysconfig.get_platform().lower()
         or bool(os.environ.get("ANDROID_ROOT"))
@@ -24,11 +16,31 @@ def _configure_android_env() -> None:
     if not is_android:
         return
     lib_dir = Path(sys.executable).resolve().parent.parent / "lib"
-    if lib_dir.is_dir():
-        cur = os.environ.get("LD_LIBRARY_PATH", "")
-        parts = [p for p in cur.split(":") if p]
-        if str(lib_dir) not in parts:
-            os.environ["LD_LIBRARY_PATH"] = f"{lib_dir}:{cur}" if cur else str(lib_dir)
+    if not lib_dir.is_dir():
+        return
+    cur = os.environ.get("LD_LIBRARY_PATH", "")
+    parts = [p for p in cur.split(":") if p]
+    if str(lib_dir) not in parts:
+        os.environ["LD_LIBRARY_PATH"] = f"{lib_dir}:{cur}" if cur else str(lib_dir)
+        if os.environ.get("WIREVCR_PY_REEXEC") != "1":
+            os.environ["WIREVCR_PY_REEXEC"] = "1"
+            os.execv(sys.executable, [sys.executable, *sys.argv])
+
+
+_ensure_android_runtime()
+
+import hashlib
+import platform
+import shutil
+import subprocess
+import tarfile
+import urllib.request
+import zipfile
+
+try:
+    from . import __version__
+except ImportError:
+    __version__ = "0.1.0"
 
 
 def _detect_target() -> tuple[str, str, str, str]:
@@ -132,7 +144,6 @@ def _resolve_binary() -> Path:
 
 
 def main() -> None:
-    _configure_android_env()
     try:
         bin_path = _resolve_binary()
     except Exception as exc:
