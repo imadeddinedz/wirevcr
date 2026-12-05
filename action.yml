@@ -1,0 +1,122 @@
+name: "WireVCR Trajectory Diff & Agent Security Gate"
+description: "Audit AI agent/MCP cassettes for Tokenflation waste, Needleman-Wunsch trajectory divergence, prompt-cache busts, mcp.lock drift, and DLP/CUA exfiltration."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  mode:
+    description: "Mode: inspect | diff | assert | security-map"
+    required: false
+    default: "assert"
+  target:
+    description: "Target cassette or session transcript path (inspect / assert / security-map)"
+    required: false
+    default: ""
+  base-cassette:
+    description: "Baseline cassette path (diff mode)"
+    required: false
+    default: ""
+  pr-cassette:
+    description: "PR / edited cassette path (diff mode)"
+    required: false
+    default: ""
+  mcp-lock:
+    description: "Optional mcp.lock cryptographic pin file"
+    required: false
+    default: ""
+  max-token-delta-pct:
+    description: "Fail diff gate if tokens increase beyond this percentage"
+    required: false
+    default: "25"
+  max-duplicate-reads:
+    description: "Fail assert gate if unchanged duplicate file reads exceed count (-1 disables)"
+    required: false
+    default: "1"
+  fail-on-divergence:
+    description: "Fail diff gate on structural Needleman-Wunsch divergence"
+    required: false
+    default: "true"
+  fail-on-cache-bust:
+    description: "Fail diff gate on prompt-cache bust"
+    required: false
+    default: "false"
+  forbid-exfil:
+    description: "Fail assert gate on secret egress, taint exfil, or slow-drip MCP leak"
+    required: false
+    default: "true"
+  sarif-out:
+    description: "Optional output path for SARIF 2.1.0 report"
+    required: false
+    default: "wirevcr.sarif"
+  version:
+    description: "Release version tag (e.g. v0.1.0, latest) or 'source'"
+    required: false
+    default: "latest"
+
+outputs:
+  sarif-file:
+    description: "Path to generated SARIF 2.1.0 file"
+    value: ${{ steps.run.outputs.sarif }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Go when building from source
+      if: ${{ inputs.version == 'source' }}
+      uses: actions/setup-go@v5
+      with:
+        go-version: "1.27.x"
+
+    - name: Install or build wirevcr
+      shell: bash
+      run: |
+        mkdir -p "${{ runner.temp }}/wirevcr-bin"
+        if [ "${{ inputs.version }}" = "source" ]; then
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=source" -o "${{ runner.temp }}/wirevcr-bin/wirevcr" "${{ github.action_path }}/cmd/wirevcr"
+        else
+          WIREVCR_INSTALL_DIR="${{ runner.temp }}/wirevcr-bin" WIREVCR_VERSION="${{ inputs.version }}" sh "${{ github.action_path }}/scripts/install.sh"
+        fi
+        echo "${{ runner.temp }}/wirevcr-bin" >> "$GITHUB_PATH"
+
+    - id: run
+      shell: bash
+      run: |
+        set -euo pipefail
+        ARGS=()
+        if [ -n "${{ inputs.mcp-lock }}" ]; then
+          ARGS+=(--mcp-lock "${{ inputs.mcp-lock }}")
+        fi
+
+        case "${{ inputs.mode }}" in
+          diff)
+            ARGS=(diff "${{ inputs.base-cassette }}" "${{ inputs.pr-cassette }}" --max-token-delta-pct "${{ inputs.max-token-delta-pct }}" --sarif-out "${{ inputs.sarif-out }}")
+            if [ "${{ inputs.fail-on-divergence }}" = "true" ]; then ARGS+=(--fail-on-divergence); fi
+            if [ "${{ inputs.fail-on-cache-bust }}" = "true" ]; then ARGS+=(--fail-on-cache-bust); fi
+            if [ -n "${{ GITHUB_STEP_SUMMARY:-}}" ]; then
+              wirevcr "${ARGS[@]}" --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+            fi
+            wirevcr "${ARGS[@]}" --no-color
+            ;;
+          inspect)
+            if [ -n "${{ GITHUB_STEP_SUMMARY:-}}" ]; then
+              wirevcr inspect "${{ inputs.target }}" "${ARGS[@]}" --no-gain --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+            fi
+            wirevcr inspect "${{ inputs.target }}" "${ARGS[@]}" --no-gain --sarif-out "${{ inputs.sarif-out }}" --no-color
+            ;;
+          security-map)
+            wirevcr security-map "${{ inputs.target }}" "${ARGS[@]}"
+            ;;
+          *)
+            A_ARGS=(assert "${{ inputs.target }}" --max-duplicate-reads "${{ inputs.max-duplicate-reads }}")
+            if [ "${{ inputs.forbid-exfil }}" = "true" ]; then A_ARGS+=(--forbid-exfil); fi
+            if [ -n "${{ inputs.mcp-lock }}" ]; then A_ARGS+=(--mcp-lock "${{ inputs.mcp-lock }}"); fi
+            if [ -n "${{ GITHUB_STEP_SUMMARY:-}}" ]; then
+              wirevcr inspect "${{ inputs.target }}" --no-gain --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+            fi
+            wirevcr inspect "${{ inputs.target }}" --no-gain --sarif-out "${{ inputs.sarif-out }}" --no-color >/dev/null || true
+            wirevcr "${A_ARGS[@]}"
+            ;;
+        esac
+        echo "sarif=${{ inputs.sarif-out }}" >> "$GITHUB_OUTPUT"
+        echo "sarif=${{ inputs.sarif-out }}" >> "$GITHUB_OUTPUT"

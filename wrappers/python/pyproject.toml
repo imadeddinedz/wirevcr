@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wirevcr"
+version = "0.1.0"
+description = "Wire-level AI coding-agent & MCP flight recorder, CoW VFS sandbox replay, Needleman-Wunsch trajectory diff, Tokenflation profiler, and capability firewall."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["ai-agents", "mcp", "vcr", "claude-code", "codex", "sandbox", "dlp", "wirevcr"]
+
+[project.urls]
+Homepage = "https://github.com/imadeddinedz/wirevcr"
+Playground = "https://imadeddinedz.github.io/wirevcr/"
+
+[project.scripts]
+wirevcr = "wirevcr_cli.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["wirevcr_cli*"]

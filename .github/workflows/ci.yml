@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+
+      - name: Go vet
+        shell: bash
+        run: CGO_ENABLED=0 go vet ./...
+
+      - name: Go test (race on Linux/macOS)
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            CGO_ENABLED=0 go test -count=1 ./internal/... ./cmd/wirevcr ./testdata/fixtures
+          else
+            go test -race -count=1 ./internal/... ./cmd/wirevcr ./testdata/fixtures
+          fi
+
+      - name: Verify corpus benchmark harness
+        shell: bash
+        run: CGO_ENABLED=0 go run ./bench -iters 20
+
+      - name: Build static binary
+        shell: bash
+        run: |
+          ext=""
+          if [ "${{ runner.os }}" = "Windows" ]; then ext=".exe"; fi
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=ci" -o "dist/wirevcr${ext}" ./cmd/wirevcr
+
+      - name: Smoke CLI commands
+        shell: bash
+        run: |
+          bin="./dist/wirevcr"
+          if [ "${{ runner.os }}" = "Windows" ]; then bin="./dist/wirevcr.exe"; fi
+          "$bin" version
+          "$bin" doctor
+          "$bin" skills status
+          "$bin" skills get core >/dev/null
+          "$bin" setup --client cua-driver >/dev/null
+          "$bin" diff --help 2>&1 || true
+
+  wasm-and-packages:
+    name: wasm-and-packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+
+      - name: Build js/wasm playground binary
+        run: |
+          CGO_ENABLED=0 GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o /tmp/wirevcr.wasm ./cmd/wirevcr-wasm
+          ls -lh /tmp/wirevcr.wasm
+
+      - name: Validate wrappers & installer syntax
+        run: |
+          node --check wrappers/npm/bin/wirevcr.js
+          python3 -B -m py_compile wrappers/python/wirevcr_cli/cli.py wrappers/python/wirevcr_cli/__init__.py
+          sh -n scripts/install.sh
+
+      - name: GoReleaser snapshot check
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> 2"
+          args: release --snapshot --clean

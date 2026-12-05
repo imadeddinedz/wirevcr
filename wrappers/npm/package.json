@@ -1,0 +1,32 @@
+{
+  "name": "wirevcr",
+  "version": "0.1.0",
+  "description": "Wire-level AI coding-agent & MCP flight recorder, CoW VFS sandbox replay, Needleman-Wunsch diff, Tokenflation profiler & capability firewall.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imadeddinedz/wirevcr.git"
+  },
+  "homepage": "https://imadeddinedz.github.io/wirevcr/",
+  "bin": {
+    "wirevcr": "bin/wirevcr.js"
+  },
+  "files": [
+    "bin/wirevcr.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "vcr",
+    "claude-code",
+    "codex",
+    "sandbox",
+    "dlp",
+    "token-profiler",
+    "wirevcr"
+  ]
+}
