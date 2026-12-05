@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-05T10:18:09.756541446Z",
+  "goos": "android",
+  "goarch": "arm64",
+  "numCpu": 4,
+  "corpus": {
+    "securityTotal": 30,
+    "securityTruePositives": 24,
+    "securityFalsePositives": 0,
+    "securityFalseNegatives": 0,
+    "precisionPct": 100,
+    "recallPct": 100,
+    "frictionTotal": 12,
+    "frictionCorrect": 12
+  },
+  "engine": {
+    "ingestIterations": 100,
+    "medianAnalyzeUs": 92,
+    "nwDiff50TurnsUs": 1117.5,
+    "cowReplayUs": 346,
+    "rssBytes": 12312592
+  },
+  "proxy": {
+    "iterations": 50,
+    "directMedianUs": 138,
+    "proxiedMedianUs": 246.5,
+    "overheadUs": 108.5
+  },
+  "dlpParity": true
+}

@@ -1546,6 +1546,21 @@ func ImportAntigravity(r io.Reader, id string) (*types.Cassette, error) {
 
 		turn.TextPreview = textOut.String()
 		turn.ReasoningPreview = reasonOut.String()
+		if turn.Usage.InputTokens == 0 && turn.Usage.OutputTokens == 0 {
+			outBytes := len(turn.TextPreview) + len(turn.ReasoningPreview)
+			for _, tc := range turn.ToolCalls {
+				outBytes += len(tc.Name) + tc.Bytes
+			}
+			inBytes := 0
+			for _, tr := range turn.ToolResults {
+				inBytes += tr.OutputBytes
+			}
+			if inBytes == 0 && len(c.Turns) > 0 {
+				inBytes = 512 + len(c.Turns)*256
+			}
+			turn.Usage.InputTokens = max(1, inBytes/4)
+			turn.Usage.OutputTokens = max(1, outBytes/4)
+		}
 		c.Turns = append(c.Turns, turn)
 	}
 
