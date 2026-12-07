@@ -126,7 +126,7 @@
       .replace(/"/g, "&quot;");
   }
 
-  let activeCassetteJSON = JSON.stringify(SCENARIOS.grep.cassette);
+  let activeCassetteJSON = "";
 
   function renderKPIs(items) {
     document.getElementById("pgKpis").innerHTML = items.map(([l, v]) =>
@@ -188,6 +188,10 @@
   document.querySelectorAll(".vbtn").forEach((btn) => {
     btn.onclick = () => {
       if (!window.wirevcrWasm) return;
+      if (!activeCassetteJSON) {
+        document.getElementById("pgReplay").textContent = "Drop a .vcr / .jsonl file or select a cassette fixture first before running VFS replay.";
+        return;
+      }
       const res = JSON.parse(window.wirevcrWasm.replayVFS(activeCassetteJSON, btn.dataset.call));
       document.getElementById("pgReplay").textContent = JSON.stringify(res.replay || res, null, 2);
     };
@@ -234,8 +238,16 @@
       go.run(result.instance);
       badge.textContent = "Go WASM Ready (" + (window.wirevcrWasm?.version || "live") + ")";
       badge.classList.add("ready");
-      runScenario("grep");
-      document.querySelector(".vbtn").click();
+      document.querySelectorAll(".sbtn").forEach((x) => x.classList.remove("active"));
+      renderKPIs([
+        ["Status", "READY"],
+        ["Engine", "wirevcr.wasm"],
+        ["Local Upload", "Drop .vcr / .jsonl"],
+        ["Uploads", "0 bytes sent"]
+      ]);
+      document.getElementById("pgTerminal").textContent = "wirevcr.wasm compiled Go runtime loaded (0 server uploads).\nDrop a real .vcr / .jsonl cassette above, or pick a fixture button to inspect with compiled Go WASM.";
+      document.getElementById("pgSvg").innerHTML = "";
+      document.getElementById("pgReplay").textContent = "Waiting for cassette selection or .vcr / .jsonl upload...";
     } catch (err) {
       badge.textContent = "WASM unavailable locally (" + err.message + ")";
       document.getElementById("pgTerminal").textContent = "Serve via HTTP with built wirevcr.wasm + wasm_exec.js (`GOOS=js GOARCH=wasm go build -o playground/wirevcr.wasm ./cmd/wirevcr-wasm`).";
